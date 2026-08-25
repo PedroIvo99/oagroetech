@@ -1,0 +1,25 @@
+{
+  "name": "Agro é Tech",
+  "short_name": "Agro é Tech",
+  "description": "Gestão de operações, parcelas, despesas e obrigações entre sócios do agronegócio.",
+  "lang": "pt-BR",
+  "start_url": "/oagroetech/",
+  "scope": "/oagroetech/",
+  "display": "standalone",
+  "background_color": "#f1e8dc",
+  "theme_color": "#795033",
+  "icons": [
+    {
+      "src": "/oagroetech/logo-agroetech.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/oagroetech/logo-agroetech.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

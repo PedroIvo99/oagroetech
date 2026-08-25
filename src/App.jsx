@@ -49,33 +49,33 @@ const DEFAULT_OP = {
   vendaDeId: null,
 };
 
-// ---------- Identidade visual: verde-pasto + couro + um toque "tech" ----------
+// ---------- Identidade visual: terra, madeira, couro e tecnologia ----------
 const C = {
-  bg: "#eef2ea",          // verde-pasto bem claro (não é o bege clichê)
-  surface: "#ffffff",
-  surfaceSoft: "#f7f9f5",
-  ink: "#25231d",          // quase-preto com fundo terra
-  inkSoft: "rgba(37,35,29,0.62)",
-  inkFaint: "rgba(37,35,29,0.13)",
-  green: "#2f6b3f",         // capim
-  greenDark: "#1e4a2b",     // mata fechada
-  greenSoft: "rgba(47,107,63,0.10)",
-  leather: "#8a5a34",       // couro / sela
-  leatherSoft: "rgba(138,90,52,0.12)",
-  tech: "#1f7a8c",          // acento frio — o lado "tech"
-  techSoft: "rgba(31,122,140,0.10)",
-  gold: "#a9791f",          // cerrado seco — pendente
-  goldSoft: "rgba(169,121,31,0.13)",
-  red: "#a8402c",           // alerta — atrasado
-  redSoft: "rgba(168,64,44,0.11)",
-  track: "#dfe7db",
+  bg: "#f1e8dc",          // areia clara / terra seca
+  surface: "#fffdf9",
+  surfaceSoft: "#fbf5ed",
+  ink: "#2d211a",          // espresso profundo
+  inkSoft: "rgba(45,33,26,0.64)",
+  inkFaint: "rgba(45,33,26,0.15)",
+  green: "#596b3f",         // pequeno acento de campo
+  greenDark: "#39482b",
+  greenSoft: "rgba(89,107,63,0.12)",
+  leather: "#795033",       // couro / madeira
+  leatherSoft: "rgba(121,80,51,0.14)",
+  tech: "#a25f3d",          // terracota tecnológico
+  techSoft: "rgba(162,95,61,0.12)",
+  gold: "#a8752f",          // latão / palha
+  goldSoft: "rgba(168,117,47,0.15)",
+  red: "#a4402e",           // alerta queimado
+  redSoft: "rgba(164,64,46,0.12)",
+  track: "#e4d6c6",
 };
 const FONT_BODY = "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
 const FONT_DISPLAY = "'Zilla Slab', Georgia, 'Iowan Old Style', serif";
 const monoStyle = { fontFamily: "'IBM Plex Mono', 'SF Mono', Menlo, monospace" };
 const displayStyle = { fontFamily: FONT_DISPLAY };
 
-const PEOPLE_COLORS = ["#2f6b3f", "#1f7a8c", "#8a5a34", "#7a5299", "#a8402c", "#4a7a6b", "#5a6b8c", "#a9791f"];
+const PEOPLE_COLORS = ["#795033", "#a25f3d", "#596b3f", "#9a6a42", "#a4402e", "#6d4933", "#7f684f", "#a8752f"];
 function colorFor(name, allNames) {
   const idx = Math.max(0, allNames.indexOf(name));
   return PEOPLE_COLORS[idx % PEOPLE_COLORS.length];
@@ -265,7 +265,7 @@ function BrandStamp({ size = 34 }) {
       background: `radial-gradient(circle at 32% 28%, ${C.green}, ${C.greenDark})`,
       display: "flex", alignItems: "center", justifyContent: "center", transform: "rotate(-7deg)",
     }}>
-      <Sprout size={size * 0.5} color="white" strokeWidth={2.4} />
+      <img src={`${import.meta.env.BASE_URL}logo-agroetech.png`} alt="Agro é Tech" style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: "9999px" }} />
     </div>
   );
 }

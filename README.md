@@ -30,3 +30,13 @@ O repositório de destino é `https://github.com/PedroIvo99/oagroetech`. A pasta
 ## Próxima etapa
 
 O armazenamento atual funciona no navegador de cada dispositivo. Para que Pedro, Anderson, Rubens e os demais sócios vejam os mesmos dados em celulares diferentes, será necessário adicionar autenticação e um banco de dados compartilhado.
+
+## Instalar pelo Chrome
+
+Depois que a nova versão for publicada no GitHub Pages, abra o endereço do aplicativo no Chrome. No computador, use o menu de três pontos e escolha **Transmitir, salvar e compartilhar → Instalar página como app**, quando essa opção aparecer. Em algumas versões do Chrome, ela aparece como um ícone de instalação no lado direito da barra de endereço.
+
+No Android, abra o aplicativo no Chrome, toque nos três pontos e escolha **Adicionar à tela inicial** ou **Instalar aplicativo**. Confirme o nome Agro é Tech. O atalho usará a nova logomarca e abrirá o aplicativo em uma janela própria.
+
+No iPhone ou iPad, abra o endereço no Safari, toque em **Compartilhar**, escolha **Adicionar à Tela de Início** e confirme. O Chrome no iOS não oferece exatamente o mesmo processo de instalação de PWA que o Android; nesse caso, o Safari é o caminho mais confiável.
+
+Se a opção de instalação não aparecer, abra o site diretamente pelo endereço HTTPS do GitHub Pages, faça uma atualização forçada da página e confirme que o workflow de publicação terminou com sucesso na aba **Actions**.
