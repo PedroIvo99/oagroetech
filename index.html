@@ -5,20 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Agro é Tech — Gestão Agropecuária</title>
   
-  <!-- React & ReactDOM -->
   <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
   <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
-  
-  <!-- Babel Compiler -->
   <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-  
-  <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
-  
-  <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
-  
-  <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -30,30 +21,6 @@
       color: #2D241E;
       -webkit-tap-highlight-color: transparent;
     }
-    
-    /* Custom Scrollbar */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-    ::-webkit-scrollbar-track {
-      background: #F1ECE4;
-    }
-    ::-webkit-scrollbar-thumb {
-      background: #C4B5A5;
-      border-radius: 4px;
-    }
-    ::-webkit-scrollbar-thumb:hover {
-      background: #8C6D53;
-    }
-
-    .animate-fadeIn {
-      animation: fadeIn 0.25s ease-out forwards;
-    }
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
   </style>
 </head>
 <body class="bg-[#F8F5F0] text-[#2D241E] antialiased">
@@ -62,71 +29,47 @@
   <script type="text/babel">
     const { useState, useEffect, useMemo } = React;
 
-    // --- CORES DO SISTEMA (Tons Terrosos / Marrom e Amarelo Dourado Pequi) ---
-    const C = {
-      bg: "#F8F5F0",
-      surface: "#FFFFFF",
-      surfaceSoft: "#FAF7F2",
-      ink: "#2D241E",
-      inkSoft: "#6E6259",
-      inkFaint: "#B5A89E",
-      accent: "#8C6D53",      // Marrom Couro Principal
-      accentDark: "#5C4033",  // Marrom Escuro
-      accentSoft: "rgba(140, 109, 83, 0.12)",
-      gold: "#D49A22",        // Amarelo Pequi / Dourado
-      goldSoft: "rgba(212, 154, 34, 0.15)",
-      tech: "#3D6B7E",        // Azul Slate / Tech
-      techSoft: "rgba(61, 107, 126, 0.12)",
-      red: "#A8402C",
-      redSoft: "rgba(168, 64, 44, 0.12)",
-      border: "#E8E2D8",
-    };
-
-    // App Component
     function App() {
-      // Estado inicial sem dados mocados travados para evitar erros de remoção
       const [operacoes, setOperacoes] = useState(() => {
-        const saved = localStorage.getItem('agro_tech_operacoes');
-        return saved ? JSON.parse(saved) : [];
+        try {
+          const saved = localStorage.getItem('agro_tech_operacoes');
+          return saved ? JSON.parse(saved) : [];
+        } catch (e) {
+          return [];
+        }
       });
 
-      const [activeTab, setActiveTab] = useState('dashboard'); // dashboard, operacoes, novo
-      const [selectedOp, setSelectedOp] = useState(null);
+      const [activeTab, setActiveTab] = useState('dashboard');
       const [searchTerm, setSearchTerm] = useState('');
       const [filterStatus, setFilterStatus] = useState('TODOS');
 
-      // Form State para Nova Operação
       const [formData, setFormData] = useState({
         nome: '',
-        tipo: 'COMPRA', // COMPRA ou VENDA
+        tipo: 'COMPRA',
         categoria: 'Gado de Corte',
         quantidade: '',
         valorTotal: '',
         data: new Date().toISOString().split('T')[0],
-        socios: [
-          { nome: '', porcentagem: '100', valorPago: '0' }
-        ],
+        socios: [{ nome: '', porcentagem: '100', valorPago: '0' }],
         notas: ''
       });
 
-      // Salva no LocalStorage
       useEffect(() => {
-        localStorage.setItem('agro_tech_operacoes', JSON.stringify(operacoes));
+        try {
+          localStorage.setItem('agro_tech_operacoes', JSON.stringify(operacoes));
+        } catch (e) {}
       }, [operacoes]);
 
-      // Render Lucide Icons
       useEffect(() => {
         if (window.lucide) {
           window.lucide.createIcons();
         }
       });
 
-      // Handlers de Operações
       const handleDeleteOp = (id, e) => {
         e?.stopPropagation();
         if (confirm("Tem certeza que deseja excluir esta operação?")) {
           setOperacoes(prev => prev.filter(op => op.id !== id));
-          if (selectedOp?.id === id) setSelectedOp(null);
         }
       };
 
@@ -187,7 +130,6 @@
         setActiveTab('operacoes');
       };
 
-      // Métricas do Dashboard
       const metrics = useMemo(() => {
         const totalInvestido = operacoes
           .filter(o => o.tipo === 'COMPRA')
@@ -204,11 +146,10 @@
         return { totalInvestido, totalVendas, totalAnimais, totalOps: operacoes.length };
       }, [operacoes]);
 
-      // Lista filtrada
       const filteredOps = useMemo(() => {
         return operacoes.filter(op => {
-          const matchSearch = op.nome.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                              op.categoria.toLowerCase().includes(searchTerm.toLowerCase());
+          const matchSearch = (op.nome || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+                              (op.categoria || '').toLowerCase().includes(searchTerm.toLowerCase());
           const matchStatus = filterStatus === 'TODOS' ? true : op.tipo === filterStatus;
           return matchSearch && matchStatus;
         });
@@ -216,8 +157,6 @@
 
       return (
         <div className="min-h-screen flex flex-col md:flex-row">
-          
-          <!-- SIDEBAR / NAVIGATION -->
           <aside className="w-full md:w-64 bg-[#5C4033] text-white p-5 flex flex-col justify-between shadow-xl">
             <div>
               <div className="flex items-center gap-3 mb-8 pb-4 border-b border-[#8C6D53]/40">
@@ -232,7 +171,7 @@
 
               <nav className="space-y-2">
                 <button
-                  onClick={() => { setActiveTab('dashboard'); setSelectedOp(null); }}
+                  onClick={() => setActiveTab('dashboard')}
                   className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-all ${
                     activeTab === 'dashboard' 
                       ? 'bg-[#8C6D53] text-white shadow-md' 
@@ -244,7 +183,7 @@
                 </button>
 
                 <button
-                  onClick={() => { setActiveTab('operacoes'); setSelectedOp(null); }}
+                  onClick={() => setActiveTab('operacoes')}
                   className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-all ${
                     activeTab === 'operacoes' 
                       ? 'bg-[#8C6D53] text-white shadow-md' 
@@ -256,7 +195,7 @@
                 </button>
 
                 <button
-                  onClick={() => { setActiveTab('novo'); setSelectedOp(null); }}
+                  onClick={() => setActiveTab('novo')}
                   className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl font-medium transition-all ${
                     activeTab === 'novo' 
                       ? 'bg-[#D49A22] text-[#2D241E] font-bold shadow-md' 
@@ -275,12 +214,9 @@
             </div>
           </aside>
 
-          <!-- MAIN CONTENT AREA -->
           <main className="flex-1 p-4 md:p-8 overflow-y-auto max-w-7xl">
-            
-            {/* DASHBOARD TAB */}
             {activeTab === 'dashboard' && (
-              <div className="space-y-6 animate-fadeIn">
+              <div className="space-y-6">
                 <header className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                   <div>
                     <h2 className="text-2xl font-bold text-[#2D241E]">Painel Geral</h2>
@@ -295,86 +231,55 @@
                   </button>
                 </header>
 
-                {/* CARDS METRICAS */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                   <div className="bg-white p-5 rounded-2xl border border-[#E8E2D8] shadow-sm">
-                    <div className="flex items-center justify-between text-[#6E6259] mb-2">
-                      <span className="text-xs font-semibold uppercase tracking-wider">Total Investido</span>
-                      <div className="p-2 bg-[#8C6D53]/10 text-[#8C6D53] rounded-lg">
-                        <i data-lucide="arrow-down-left" className="w-4 h-4"></i>
-                      </div>
-                    </div>
-                    <p className="text-2xl font-extrabold text-[#2D241E]">
+                    <span className="text-xs font-semibold uppercase text-[#6E6259]">Total Investido</span>
+                    <p className="text-2xl font-extrabold text-[#2D241E] mt-2">
                       R$ {metrics.totalInvestido.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
                     </p>
                   </div>
 
                   <div className="bg-white p-5 rounded-2xl border border-[#E8E2D8] shadow-sm">
-                    <div className="flex items-center justify-between text-[#6E6259] mb-2">
-                      <span className="text-xs font-semibold uppercase tracking-wider">Total Vendas</span>
-                      <div className="p-2 bg-[#D49A22]/15 text-[#D49A22] rounded-lg">
-                        <i data-lucide="arrow-up-right" className="w-4 h-4"></i>
-                      </div>
-                    </div>
-                    <p className="text-2xl font-extrabold text-[#2D241E]">
+                    <span className="text-xs font-semibold uppercase text-[#6E6259]">Total Vendas</span>
+                    <p className="text-2xl font-extrabold text-[#2D241E] mt-2">
                       R$ {metrics.totalVendas.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
                     </p>
                   </div>
 
                   <div className="bg-white p-5 rounded-2xl border border-[#E8E2D8] shadow-sm">
-                    <div className="flex items-center justify-between text-[#6E6259] mb-2">
-                      <span className="text-xs font-semibold uppercase tracking-wider">Animais / Cabeças</span>
-                      <div className="p-2 bg-[#3D6B7E]/10 text-[#3D6B7E] rounded-lg">
-                        <i data-lucide="binary" className="w-4 h-4"></i>
-                      </div>
-                    </div>
-                    <p className="text-2xl font-extrabold text-[#2D241E]">
+                    <span className="text-xs font-semibold uppercase text-[#6E6259]">Animais / Cabeças</span>
+                    <p className="text-2xl font-extrabold text-[#2D241E] mt-2">
                       {metrics.totalAnimais} <span className="text-sm font-normal text-[#6E6259]">cab.</span>
                     </p>
                   </div>
 
                   <div className="bg-white p-5 rounded-2xl border border-[#E8E2D8] shadow-sm">
-                    <div className="flex items-center justify-between text-[#6E6259] mb-2">
-                      <span className="text-xs font-semibold uppercase tracking-wider">Operações Ativas</span>
-                      <div className="p-2 bg-[#8C6D53]/10 text-[#8C6D53] rounded-lg">
-                        <i data-lucide="file-text" className="w-4 h-4"></i>
-                      </div>
-                    </div>
-                    <p className="text-2xl font-extrabold text-[#2D241E]">
+                    <span className="text-xs font-semibold uppercase text-[#6E6259]">Operações Ativas</span>
+                    <p className="text-2xl font-extrabold text-[#2D241E] mt-2">
                       {metrics.totalOps}
                     </p>
                   </div>
                 </div>
 
-                {/* RECENTES */}
                 <div className="bg-white p-6 rounded-2xl border border-[#E8E2D8] shadow-sm">
                   <h3 className="text-lg font-bold text-[#2D241E] mb-4">Últimas Operações Cadastradas</h3>
                   {operacoes.length === 0 ? (
                     <div className="text-center py-10 text-[#6E6259]">
-                      <i data-lucide="inbox" className="w-12 h-12 mx-auto mb-3 opacity-40"></i>
                       <p className="font-medium">Nenhuma operação cadastrada até o momento.</p>
-                      <p className="text-xs mt-1 text-[#B5A89E]">Clique em "Nova Operação" para adicionar uma compra ou venda de lote.</p>
+                      <p className="text-xs mt-1 text-[#B5A89E]">Clique em "Nova Operação" para adicionar um lote.</p>
                     </div>
                   ) : (
                     <div className="divide-y divide-[#E8E2D8]">
                       {operacoes.slice(0, 5).map((op) => (
                         <div key={op.id} className="py-3 flex items-center justify-between hover:bg-[#FAF7F2] px-2 rounded-lg transition-colors">
-                          <div className="flex items-center gap-3">
-                            <span className={`px-2.5 py-1 text-xs font-bold rounded-lg ${
-                              op.tipo === 'COMPRA' ? 'bg-[#8C6D53]/10 text-[#8C6D53]' : 'bg-[#D49A22]/20 text-[#2D241E]'
-                            }`}>
-                              {op.tipo}
-                            </span>
-                            <div>
-                              <p className="font-semibold text-sm text-[#2D241E]">{op.nome}</p>
-                              <p className="text-xs text-[#6E6259]">{op.categoria} • {op.quantidade} cab. • {op.data}</p>
-                            </div>
+                          <div>
+                            <p className="font-semibold text-sm text-[#2D241E]">{op.nome}</p>
+                            <p className="text-xs text-[#6E6259]">{op.categoria} • {op.quantidade} cab. • {op.data}</p>
                           </div>
                           <div className="text-right">
                             <p className="font-bold text-sm text-[#2D241E]">
                               R$ {op.valorTotal.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
                             </p>
-                            <span className="text-[11px] text-[#6E6259]">{op.socios?.length || 1} Sócio(s)</span>
                           </div>
                         </div>
                       ))}
@@ -384,284 +289,98 @@
               </div>
             )}
 
-            {/* LISTA DE OPERACOES */}
             {activeTab === 'operacoes' && (
-              <div className="space-y-6 animate-fadeIn">
+              <div className="space-y-6">
                 <header className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                  <div>
-                    <h2 className="text-2xl font-bold text-[#2D241E]">Gestão de Operações</h2>
-                    <p className="text-sm text-[#6E6259]">Consulte, filtre ou exclua dados de compras e vendas.</p>
-                  </div>
-                  
-                  {/* FILTROS */}
-                  <div className="flex flex-wrap items-center gap-3">
+                  <h2 className="text-2xl font-bold text-[#2D241E]">Gestão de Operações</h2>
+                  <div className="flex gap-3">
                     <input
                       type="text"
-                      placeholder="Buscar por lote ou categoria..."
+                      placeholder="Buscar por lote..."
                       value={searchTerm}
                       onChange={(e) => setSearchTerm(e.target.value)}
-                      className="px-4 py-2 border border-[#E8E2D8] rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#8C6D53]"
+                      className="px-4 py-2 border border-[#E8E2D8] rounded-xl text-sm bg-white"
                     />
-                    <select
-                      value={filterStatus}
-                      onChange={(e) => setFilterStatus(e.target.value)}
-                      className="px-4 py-2 border border-[#E8E2D8] rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#8C6D53]"
-                    >
-                      <option value="TODOS">Todos os tipos</option>
-                      <option value="COMPRA">Compras</option>
-                      <option value="VENDA">Vendas</option>
-                    </select>
                   </div>
                 </header>
 
-                {filteredOps.length === 0 ? (
-                  <div className="bg-white p-12 rounded-2xl border border-[#E8E2D8] text-center text-[#6E6259]">
-                    <i data-lucide="folder-search" className="w-12 h-12 mx-auto mb-3 opacity-40"></i>
-                    <p className="font-medium text-base">Nenhuma operação encontrada.</p>
-                    <p className="text-xs text-[#B5A89E] mt-1">Tente ajustar os filtros ou inclua novos dados.</p>
-                  </div>
-                ) : (
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    {filteredOps.map((op) => (
-                      <div key={op.id} className="bg-white p-5 rounded-2xl border border-[#E8E2D8] shadow-sm hover:border-[#8C6D53] transition-all relative">
-                        <div className="flex items-start justify-between gap-2 mb-3">
-                          <div>
-                            <span className={`inline-block px-2.5 py-0.5 text-xs font-bold rounded-md mb-1.5 ${
-                              op.tipo === 'COMPRA' ? 'bg-[#8C6D53]/10 text-[#8C6D53]' : 'bg-[#D49A22]/20 text-[#2D241E]'
-                            }`}>
-                              {op.tipo}
-                            </span>
-                            <h3 className="font-bold text-lg text-[#2D241E]">{op.nome}</h3>
-                            <p className="text-xs text-[#6E6259]">{op.categoria} • Data: {op.data}</p>
-                          </div>
-                          <button
-                            onClick={(e) => handleDeleteOp(op.id, e)}
-                            className="p-2 text-[#A8402C] hover:bg-[#A8402C]/10 rounded-lg transition-colors"
-                            title="Excluir Operação"
-                          >
-                            <i data-lucide="trash-2" className="w-5 h-5"></i>
-                          </button>
-                        </div>
-
-                        <div className="grid grid-cols-2 gap-2 my-3 p-3 bg-[#FAF7F2] rounded-xl text-sm">
-                          <div>
-                            <span className="text-xs text-[#6E6259] block">Quantidade</span>
-                            <span className="font-bold text-[#2D241E]">{op.quantidade} cab.</span>
-                          </div>
-                          <div>
-                            <span className="text-xs text-[#6E6259] block">Valor Total</span>
-                            <span className="font-bold text-[#2D241E]">
-                              R$ {op.valorTotal.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
-                            </span>
-                          </div>
-                        </div>
-
-                        {op.socios && op.socios.length > 0 && (
-                          <div className="mt-3 pt-3 border-t border-[#E8E2D8]">
-                            <p className="text-xs font-bold text-[#6E6259] mb-1.5 uppercase tracking-wider">Divisão entre Sócios:</p>
-                            <div className="space-y-1">
-                              {op.socios.map((s, idx) => (
-                                <div key={idx} className="flex justify-between text-xs text-[#2D241E]">
-                                  <span>{s.nome || `Sócio ${idx+1}`} ({s.porcentagem}%)</span>
-                                  <span className="font-semibold">R$ {((op.valorTotal * (s.porcentagem / 100)) || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
-                                </div>
-                              ))}
-                            </div>
-                          </div>
-                        )}
-
-                        {op.notas && (
-                          <p className="mt-3 text-xs italic text-[#6E6259] bg-white p-2 rounded border border-[#E8E2D8]">
-                            "{op.notas}"
-                          </p>
-                        )}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {filteredOps.map((op) => (
+                    <div key={op.id} className="bg-white p-5 rounded-2xl border border-[#E8E2D8] shadow-sm">
+                      <div className="flex justify-between items-start mb-2">
+                        <h3 className="font-bold text-lg text-[#2D241E]">{op.nome}</h3>
+                        <button onClick={(e) => handleDeleteOp(op.id, e)} className="text-red-600 hover:text-red-800 text-xs">Excluir</button>
                       </div>
-                    ))}
-                  </div>
-                )}
+                      <p className="text-xs text-[#6E6259]">{op.categoria} • {op.data}</p>
+                      <div className="mt-3 p-3 bg-[#FAF7F2] rounded-xl text-sm flex justify-between">
+                        <span>{op.quantidade} cab.</span>
+                        <span className="font-bold">R$ {op.valorTotal.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
             )}
 
-            {/* FORMULARIO NOVA OPERACAO */}
             {activeTab === 'novo' && (
-              <div className="max-w-2xl mx-auto space-y-6 animate-fadeIn">
-                <header>
-                  <h2 className="text-2xl font-bold text-[#2D241E]">Cadastrar Nova Operação</h2>
-                  <p className="text-sm text-[#6E6259]">Preencha os detalhes da compra ou venda do lote e a partilha entre sócios.</p>
-                </header>
-
-                <form onSubmit={handleSaveOperacao} className="bg-white p-6 rounded-2xl border border-[#E8E2D8] shadow-sm space-y-5">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-xs font-bold text-[#2D241E] uppercase tracking-wider mb-1">
-                        Tipo de Operação
-                      </label>
-                      <select
-                        value={formData.tipo}
-                        onChange={(e) => setFormData({ ...formData, tipo: e.target.value })}
-                        className="w-full px-3 py-2.5 border border-[#E8E2D8] rounded-xl bg-[#FAF7F2] text-sm focus:ring-2 focus:ring-[#8C6D53] focus:outline-none"
-                      >
-                        <option value="COMPRA">Compra</option>
-                        <option value="VENDA">Venda</option>
-                      </select>
-                    </div>
-
-                    <div>
-                      <label className="block text-xs font-bold text-[#2D241E] uppercase tracking-wider mb-1">
-                        Categoria
-                      </label>
-                      <select
-                        value={formData.categoria}
-                        onChange={(e) => setFormData({ ...formData, categoria: e.target.value })}
-                        className="w-full px-3 py-2.5 border border-[#E8E2D8] rounded-xl bg-[#FAF7F2] text-sm focus:ring-2 focus:ring-[#8C6D53] focus:outline-none"
-                      >
-                        <option value="Gado de Corte">Gado de Corte</option>
-                        <option value="Gado PO / Elite">Gado PO / Elite</option>
-                        <option value="Bezerros / Desmama">Bezerros / Desmama</option>
-                        <option value="Matrizes / Novilhas">Matrizes / Novilhas</option>
-                        <option value="Outros">Outros</option>
-                      </select>
-                    </div>
+              <div className="max-w-2xl mx-auto space-y-6">
+                <h2 className="text-2xl font-bold text-[#2D241E]">Cadastrar Nova Operação</h2>
+                <form onSubmit={handleSaveOperacao} className="bg-white p-6 rounded-2xl border border-[#E8E2D8] shadow-sm space-y-4">
+                  <div>
+                    <label className="block text-xs font-bold text-[#2D241E] uppercase mb-1">Tipo de Operação</label>
+                    <select
+                      value={formData.tipo}
+                      onChange={(e) => setFormData({ ...formData, tipo: e.target.value })}
+                      className="w-full px-3 py-2 border border-[#E8E2D8] rounded-xl bg-[#FAF7F2] text-sm"
+                    >
+                      <option value="COMPRA">Compra</option>
+                      <option value="VENDA">Venda</option>
+                    </select>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-[#2D241E] uppercase tracking-wider mb-1">
-                      Identificação do Lote / Nome
-                    </label>
+                    <label className="block text-xs font-bold text-[#2D241E] uppercase mb-1">Identificação / Nome do Lote</label>
                     <input
                       type="text"
-                      placeholder="Ex: Lote 45 Nelore PO / Garrotes Nelore"
                       value={formData.nome}
                       onChange={(e) => setFormData({ ...formData, nome: e.target.value })}
-                      className="w-full px-3 py-2.5 border border-[#E8E2D8] rounded-xl bg-[#FAF7F2] text-sm focus:ring-2 focus:ring-[#8C6D53] focus:outline-none"
+                      className="w-full px-3 py-2 border border-[#E8E2D8] rounded-xl bg-[#FAF7F2] text-sm"
                       required
                     />
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <label className="block text-xs font-bold text-[#2D241E] uppercase tracking-wider mb-1">
-                        Quantidade (cabeças)
-                      </label>
+                      <label className="block text-xs font-bold text-[#2D241E] uppercase mb-1">Quantidade</label>
                       <input
                         type="number"
-                        placeholder="0"
                         value={formData.quantidade}
                         onChange={(e) => setFormData({ ...formData, quantidade: e.target.value })}
-                        className="w-full px-3 py-2.5 border border-[#E8E2D8] rounded-xl bg-[#FAF7F2] text-sm focus:ring-2 focus:ring-[#8C6D53] focus:outline-none"
+                        className="w-full px-3 py-2 border border-[#E8E2D8] rounded-xl bg-[#FAF7F2] text-sm"
                       />
                     </div>
-
                     <div>
-                      <label className="block text-xs font-bold text-[#2D241E] uppercase tracking-wider mb-1">
-                        Valor Total (R$)
-                      </label>
+                      <label className="block text-xs font-bold text-[#2D241E] uppercase mb-1">Valor Total (R$)</label>
                       <input
                         type="number"
-                        placeholder="0.00"
                         step="0.01"
                         value={formData.valorTotal}
                         onChange={(e) => setFormData({ ...formData, valorTotal: e.target.value })}
-                        className="w-full px-3 py-2.5 border border-[#E8E2D8] rounded-xl bg-[#FAF7F2] text-sm focus:ring-2 focus:ring-[#8C6D53] focus:outline-none"
+                        className="w-full px-3 py-2 border border-[#E8E2D8] rounded-xl bg-[#FAF7F2] text-sm"
                         required
                       />
                     </div>
-
-                    <div>
-                      <label className="block text-xs font-bold text-[#2D241E] uppercase tracking-wider mb-1">
-                        Data
-                      </label>
-                      <input
-                        type="date"
-                        value={formData.data}
-                        onChange={(e) => setFormData({ ...formData, data: e.target.value })}
-                        className="w-full px-3 py-2.5 border border-[#E8E2D8] rounded-xl bg-[#FAF7F2] text-sm focus:ring-2 focus:ring-[#8C6D53] focus:outline-none"
-                      />
-                    </div>
                   </div>
 
-                  {/* DIVISAO SOCIOS */}
-                  <div className="pt-4 border-t border-[#E8E2D8]">
-                    <div className="flex items-center justify-between mb-3">
-                      <h4 className="text-xs font-bold text-[#2D241E] uppercase tracking-wider">
-                        Divisão de Sócios / Partilha
-                      </h4>
-                      <button
-                        type="button"
-                        onClick={handleAddSocio}
-                        className="text-xs font-bold text-[#8C6D53] hover:underline flex items-center gap-1"
-                      >
-                        <i data-lucide="plus" className="w-3.5 h-3.5"></i>
-                        Adicionar Sócio
-                      </button>
-                    </div>
-
-                    <div className="space-y-3">
-                      {formData.socios.map((socio, idx) => (
-                        <div key={idx} className="flex items-center gap-3 bg-[#FAF7F2] p-3 rounded-xl border border-[#E8E2D8]">
-                          <input
-                            type="text"
-                            placeholder="Nome do sócio"
-                            value={socio.nome}
-                            onChange={(e) => handleSocioChange(idx, 'nome', e.target.value)}
-                            className="flex-1 px-3 py-1.5 border border-[#E8E2D8] rounded-lg text-sm bg-white"
-                          />
-                          <div className="w-24 flex items-center gap-1">
-                            <input
-                              type="number"
-                              placeholder="%"
-                              value={socio.porcentagem}
-                              onChange={(e) => handleSocioChange(idx, 'porcentagem', e.target.value)}
-                              className="w-full px-2 py-1.5 border border-[#E8E2D8] rounded-lg text-sm bg-white text-right"
-                            />
-                            <span className="text-xs font-bold text-[#6E6259]">%</span>
-                          </div>
-                          {formData.socios.length > 1 && (
-                            <button
-                              type="button"
-                              onClick={() => handleRemoveSocio(idx)}
-                              className="p-1.5 text-[#A8402C] hover:bg-[#A8402C]/10 rounded-lg"
-                            >
-                              <i data-lucide="x" className="w-4 h-4"></i>
-                            </button>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold text-[#2D241E] uppercase tracking-wider mb-1">
-                      Observações / Anotações
-                    </label>
-                    <textarea
-                      rows="2"
-                      placeholder="Detalhes adicionais do lote, frete, vacinação..."
-                      value={formData.notas}
-                      onChange={(e) => setFormData({ ...formData, notas: e.target.value })}
-                      className="w-full px-3 py-2.5 border border-[#E8E2D8] rounded-xl bg-[#FAF7F2] text-sm focus:ring-2 focus:ring-[#8C6D53] focus:outline-none"
-                    ></textarea>
-                  </div>
-
-                  <div className="flex gap-3 pt-2">
-                    <button
-                      type="submit"
-                      className="flex-1 py-3 bg-[#8C6D53] hover:bg-[#5C4033] text-white font-bold rounded-xl shadow-md transition-all"
-                    >
-                      Salvar Operação
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab('dashboard')}
-                      className="px-5 py-3 border border-[#E8E2D8] text-[#6E6259] font-semibold rounded-xl hover:bg-[#FAF7F2] transition-all"
-                    >
-                      Cancelar
-                    </button>
-                  </div>
+                  <button
+                    type="submit"
+                    className="w-full py-3 bg-[#8C6D53] hover:bg-[#5C4033] text-white font-bold rounded-xl shadow-md transition-all"
+                  >
+                    Salvar Operação
+                  </button>
                 </form>
               </div>
             )}
-
           </main>
         </div>
       );
